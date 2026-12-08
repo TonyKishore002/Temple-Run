@@ -1,0 +1,736 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Montserrat:wght@400;600;700;800&family=Special+Elite&display=swap');
+
+:root {
+  --moon-cyan: #8be0ff;
+  --moon-glow: rgba(139, 224, 255, 0.45);
+  --amber-light: #ff9d3b;
+  --dark-bg: rgba(6, 9, 13, 0.94);
+  --dark-panel: rgba(10, 14, 20, 0.96);
+  --border-horror: 1px solid rgba(139, 224, 255, 0.25);
+  --blood-red: #b71c1c;
+  --blood-glow: rgba(183, 28, 28, 0.6);
+  --text-main: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  margin: 0;
+  padding: 0;
+}
+
+body,
+html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #040608;
+  font-family: 'Montserrat', sans-serif;
+  color: var(--text-main);
+}
+
+#canvas-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Atmospheric Horror Vignette Overlay */
+#canvas-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.8), inset 0 0 200px rgba(0, 5, 10, 0.7);
+  z-index: 2;
+}
+
+#ui-root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Enable pointer events on interactive UI containers */
+.interactive-panel {
+  pointer-events: auto;
+}
+
+/* Common Typography & Horror Titles */
+.game-title {
+  font-family: 'Cinzel', serif;
+  font-size: 3.4rem;
+  font-weight: 900;
+  text-align: center;
+  background: linear-gradient(180deg, #ffffff 0%, #b8dcec 40%, #5d7e92 80%, #202e38 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 25px var(--moon-glow));
+  letter-spacing: 8px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.game-subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: #ff5544;
+  text-align: center;
+  text-shadow: 0 0 12px var(--blood-glow), 0 2px 6px rgba(0, 0, 0, 0.9);
+  margin-bottom: 28px;
+}
+
+/* Primary Horror Buttons */
+.btn-gold,
+.btn-horror {
+  background: linear-gradient(180deg, #1b2632 0%, #0d141c 60%, #070a0e 100%);
+  border: 1px solid rgba(139, 224, 255, 0.45);
+  color: #dbeafe;
+  font-family: 'Cinzel', serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  padding: 14px 34px;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 15px rgba(139, 224, 255, 0.2);
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-transform: uppercase;
+}
+
+.btn-gold:hover,
+.btn-horror:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: #ff4433;
+  color: #ffffff;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.9), 0 0 22px rgba(255, 68, 51, 0.6);
+}
+
+.btn-gold:active,
+.btn-horror:active {
+  transform: translateY(1px);
+}
+
+.btn-stone {
+  background: linear-gradient(180deg, #13171d 0%, #0a0d12 100%);
+  border: 1px solid #26323f;
+  color: #94a3b8;
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 12px 26px;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+  transition: all 0.2s ease;
+}
+
+.btn-stone:hover {
+  background: linear-gradient(180deg, #1e2632 0%, #121820 100%);
+  border-color: var(--moon-cyan);
+  color: #f1f5f9;
+  transform: translateY(-2px);
+  box-shadow: 0 0 14px rgba(139, 224, 255, 0.3);
+}
+
+/* Modals & Fullscreen Overlays */
+.menu-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at center, rgba(6, 10, 16, 0.85) 0%, rgba(2, 3, 5, 0.96) 100%);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  transition: opacity 0.3s ease;
+}
+
+.menu-panel {
+  background: var(--dark-panel);
+  border: var(--border-gold);
+  border-radius: 12px;
+  padding: 36px 48px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 30px rgba(184, 134, 11, 0.25);
+  max-width: 820px;
+  width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Top Bar Stats in Menu */
+.top-stats-bar {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.stat-pill {
+  background: rgba(10, 14, 20, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 4px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.stat-label {
+  font-size: 0.65rem;
+  letter-spacing: 1.5px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+/* Main Menu Center Buttons */
+.main-menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 320px;
+}
+
+/* ==========================================================================
+   MINIMAL START SCREEN (SINGLE ELEMENT: START BUTTON)
+   ========================================================================== */
+.minimal-start-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.12) 0%, rgba(2, 4, 8, 0.48) 100%);
+  pointer-events: auto;
+  z-index: 100;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+/* Elegant Cinematic Minimal START Button */
+.btn-minimal-start {
+  position: relative;
+  background: rgba(10, 14, 20, 0.82);
+  border: 1px solid rgba(100, 120, 145, 0.35);
+  border-bottom: 2px solid #a82020; /* Small muted crimson accent */
+  color: #e2e8f0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 7px;
+  text-indent: 7px; /* Optically centers text with wide tracking */
+  padding: 16px 52px;
+  border-radius: 2px;
+  cursor: pointer;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  text-transform: uppercase;
+  outline: none;
+  user-select: none;
+}
+
+.btn-minimal-start:hover {
+  background: rgba(18, 24, 32, 0.94);
+  border-color: rgba(148, 163, 184, 0.55);
+  border-bottom-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.9), 0 0 18px rgba(185, 28, 28, 0.28);
+  transform: translateY(-2px);
+}
+
+.btn-minimal-start:active {
+  transform: translateY(1px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+  background: rgba(8, 11, 16, 0.96);
+}
+
+/* ==========================================================================
+   MINIMAL GAME OVER SCREEN (SINGLE ELEMENT: TRY AGAIN BUTTON)
+   ========================================================================== */
+.minimal-game-over-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.18) 0%, rgba(2, 4, 8, 0.58) 100%);
+  pointer-events: auto;
+  z-index: 100;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+/* Elegant Cinematic Minimal TRY AGAIN Button */
+.btn-minimal-retry {
+  position: relative;
+  background: rgba(10, 14, 20, 0.84);
+  border: 1px solid rgba(100, 120, 145, 0.35);
+  border-bottom: 2px solid #a82020; /* Muted crimson accent */
+  color: #e2e8f0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 7px;
+  text-indent: 7px; /* Optically centers text with wide tracking */
+  padding: 16px 52px;
+  border-radius: 2px;
+  cursor: pointer;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  text-transform: uppercase;
+  outline: none;
+  user-select: none;
+}
+
+.btn-minimal-retry:hover {
+  background: rgba(18, 24, 32, 0.94);
+  border-color: rgba(148, 163, 184, 0.55);
+  border-bottom-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.9), 0 0 18px rgba(185, 28, 28, 0.28);
+  transform: translateY(-2px);
+}
+
+.btn-minimal-retry:active {
+  transform: translateY(1px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+  background: rgba(8, 11, 16, 0.96);
+}
+
+/* Gameplay HUD (Minimalist AAA Survival Horror Interface) */
+#hud-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 24px;
+  pointer-events: none;
+}
+
+.hud-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.hud-top-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hud-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-score {
+  font-family: 'Cinzel', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  letter-spacing: 2px;
+}
+
+.hud-distance {
+  font-family: monospace, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 1px;
+}
+
+.hud-coins {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(10, 14, 20, 0.65);
+  padding: 5px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.coin-icon {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.hud-pause-btn {
+  pointer-events: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: rgba(10, 14, 20, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.hud-pause-btn:hover {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: #cbd5e1;
+  color: #ffffff;
+}
+
+/* Minimal Stalker Warning Meter */
+.threat-meter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 3px 8px;
+  background: rgba(10, 14, 20, 0.55);
+  border: 1px solid rgba(183, 28, 28, 0.35);
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  transition: all 0.3s ease;
+  width: fit-content;
+}
+
+.threat-warning-pulse {
+  border-color: rgba(239, 68, 68, 0.85);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.45);
+}
+
+.threat-icon {
+  font-size: 0.72rem;
+  color: #ef4444;
+  opacity: 0.85;
+}
+
+.threat-bar-container {
+  width: 70px;
+  height: 4px;
+  background: rgba(30, 15, 15, 0.8);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.threat-bar-fill {
+  height: 100%;
+  width: 25%;
+  background: linear-gradient(90deg, #ea580c, #dc2626);
+  transition: width 0.3s ease;
+}
+
+/* Active Power-up Status Badges */
+.powerup-tray {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.powerup-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(10, 14, 20, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  animation: slideInLeft 0.3s ease;
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Biome Notification Toast (Subtle bottom-screen subtitle) */
+.biome-toast {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 20;
+  background: rgba(4, 6, 10, 0.6);
+  padding: 6px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  backdrop-filter: blur(4px);
+}
+
+.biome-toast.visible {
+  opacity: 0.9;
+}
+
+.biome-toast-text {
+  font-family: 'Cinzel', serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Character Selection Grid */
+.character-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.character-card {
+  background: rgba(10, 14, 20, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: all 0.25s ease;
+}
+
+.character-card:hover {
+  border-color: rgba(139, 224, 255, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+}
+
+.character-card.selected {
+  border-color: #38bdf8;
+  background: rgba(14, 22, 33, 0.9);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+}
+
+.character-name {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #f1f5f9;
+  margin-bottom: 4px;
+}
+
+.character-perk {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-bottom: 14px;
+  line-height: 1.3;
+}
+
+/* Upgrades / Vault Grid */
+.upgrades-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.upgrade-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(10, 14, 20, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  padding: 12px 18px;
+}
+
+.upgrade-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.upgrade-levels {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.level-pip {
+  width: 16px;
+  height: 6px;
+  border-radius: 2px;
+  background: #1e293b;
+}
+
+.level-pip.active {
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+}
+
+/* Mission Item */
+.mission-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(10, 14, 20, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  padding: 12px 18px;
+  margin-bottom: 10px;
+}
+
+.progress-track {
+  width: 140px;
+  height: 6px;
+  background: #1e293b;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #38bdf8;
+  transition: width 0.3s ease;
+}
+
+/* Game Over Breakdown Table */
+.game-over-stats {
+  display: flex;
+  justify-content: space-around;
+  margin: 20px 0 28px 0;
+  background: rgba(10, 14, 20, 0.85);
+  border-radius: 6px;
+  padding: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.go-stat-box {
+  text-align: center;
+}
+
+.go-stat-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+
+.go-stat-val {
+  font-family: 'Cinzel', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin-top: 4px;
+}
+
+.high-score-banner {
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(220, 38, 38, 0.5);
+  color: #fca5a5;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 3px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 6px 16px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* Controls Hint Overlay at Start */
+.controls-hint {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  background: rgba(8, 11, 16, 0.8);
+  padding: 8px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.8rem;
+  color: #94a3b8;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.key-pill {
+  background: #3a2e24;
+  border: 1px solid #8c6f39;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-weight: 700;
+  color: #ffd700;
+  font-size: 0.85rem;
+}

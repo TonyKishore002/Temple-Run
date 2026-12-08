@@ -1,0 +1,17 @@
+{
+  "name": "temple-run-lost-kingdom",
+  "version": "1.0.0",
+  "description": "TEMPLE RUN: CURSE OF THE LOST KINGDOM - AAA 3D Endless Runner Game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}
